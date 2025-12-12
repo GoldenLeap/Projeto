@@ -8,8 +8,7 @@ function requireAuth(): void
 {
     if (!isset($_SESSION['user_id'])) {
         flash("Você precisa estar logado para acessar esta página", "error");
-        header('Location: /login');
-        exit;
+        redirect('/login');
     }
 }
 
@@ -23,8 +22,7 @@ function requireFuncionario(): void
     
     if ($_SESSION['user_tipo'] !== 'funcionario') {
         flash("Acesso negado. Apenas funcionários podem acessar esta área", "error");
-        header('Location: /');
-        exit;
+        redirect('/');
     }
 }
 
@@ -38,8 +36,7 @@ function requireAluno(): void
     
     if ($_SESSION['user_tipo'] !== 'aluno') {
         flash("Acesso negado. Apenas alunos podem acessar esta área", "error");
-        header('Location: /');
-        exit;
+        redirect('/');
     }
 }
 
@@ -50,7 +47,6 @@ function requireAluno(): void
 function requireGuest(): void
 {
     if (isset($_SESSION['user_id'])) {
-        header('Location: /');
-        exit;
+        redirect('/');
     }
 }

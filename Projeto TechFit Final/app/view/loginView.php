@@ -12,27 +12,6 @@
             <div class="px-8 py-10 sm:px-12">
                 <h2 class="text-3xl font-bold text-center text-gray-900 mb-8">Login - TechFit</h2>
 
-                <?php if (isset($_SESSION['flash_message'])): ?>
-                    <?php
-                        $type   = $_SESSION['flash_type'] ?? 'info';
-                        $colors = [
-                            'success' => 'green',
-                            'error'   => 'red',
-                            'warning' => 'yellow',
-                            'info'    => 'blue',
-                        ];
-                        $color = $colors[$type] ?? 'blue';
-                    ?>
-                    <div class="mb-6 bg-<?php echo $color; ?>-100 border border-<?php echo $color; ?>-400 text-<?php echo $color; ?>-800 px-4 py-3 rounded-lg flex justify-between items-start" role="alert">
-                        <span class="block sm:inline"><?php echo $_SESSION['flash_message']; ?></span>
-                        <button type="button" onclick="this.parentElement.remove()" class="ml-4 text-<?php echo $color; ?>-800 hover:text-<?php echo $color; ?>-900">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                            </svg>
-                        </button>
-                    </div>
-                    <?php unset($_SESSION['flash_message'], $_SESSION['flash_type']); ?>
-                <?php endif; ?>
 
                 <form method="POST" action="/login" class="space-y-6" novalidate>
 

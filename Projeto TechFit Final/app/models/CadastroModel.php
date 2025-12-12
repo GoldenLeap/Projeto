@@ -54,10 +54,10 @@ class CadastroModel {
             $pdo = self::getPDO();
             $pdo->beginTransaction();
 
-            $sql = "INSERT INTO Usuarios (nome, email, cpf, data_nascimento, senha_hash, tipo, Avatar) VALUES (:nome, :email, :cpf, :data_nascimento, :senha_hash, :tipo, :avatar)";
+            $sql = "INSERT INTO Usuarios (nome, email, cpf, data_nascimento, senha_hash, tipo, avatar) VALUES (:nome, :email, :cpf, :data_nascimento, :senha_hash, :tipo, :avatar)";
             $stmt = $pdo->prepare($sql);
             $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
-            $avatar = 'public/images/pfp/placeholder.png';
+            $avatar = '/images/upload/pfp/avatar.png';
             $stmt->execute([
                 ':nome' => $nome,
                 ':email' => $email,

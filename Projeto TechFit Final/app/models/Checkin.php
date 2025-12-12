@@ -23,8 +23,8 @@ class Checkin
             SELECT 
                 c.data_checkin,
                 f.nome_filial
-            FROM checkin c
-            JOIN filiais f ON c.id_filial = f.id_filial
+            FROM Checkin c
+            JOIN Filiais f ON c.id_filial = f.id_filial
             WHERE c.id_aluno = :id_aluno
             ORDER BY c.data_checkin DESC
         ";

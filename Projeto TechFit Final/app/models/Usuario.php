@@ -19,7 +19,16 @@ class Usuario
     {
         $pdo = self::getPDO();
 
-        $sql  = "SELECT id_usuario, nome, email, tipo, avatar FROM Usuarios WHERE id_usuario = :id_usuario";
+        $sql  = "SELECT 
+                    u.id_usuario,
+                    u.nome,
+                    u.email,
+                    u.tipo,
+                    u.avatar,
+                    f.id_funcionario
+                FROM Usuarios u
+                LEFT JOIN Funcionarios f ON f.id_usuario = u.id_usuario
+                WHERE u.id_usuario = :id_usuario";
         $stmt = $pdo->prepare($sql);
         $stmt->bindValue(':id_usuario', $id_usuario, PDO::PARAM_INT);
         $stmt->execute();
@@ -30,12 +39,12 @@ class Usuario
         }
 
         return [
-            'user_id'        => $usuario['id_usuario'],
+            'user_id'        => (int) $usuario['id_usuario'],
             'user_name'      => $usuario['nome'],
             'user_email'     => $usuario['email'],
             'user_tipo'      => $usuario['tipo'],
             'user_avatar'    => $usuario['avatar'] ?: '/images/upload/pfp/avatar.png',
-            'id_funcionario' => $usuario['tipo'] === 'funcionario' ? $usuario['id_usuario'] : null,
+            'id_funcionario' => $usuario['id_funcionario'] !== null ? (int) $usuario['id_funcionario'] : null,
         ];
     }
 
@@ -104,7 +113,7 @@ class Usuario
                     nome,
                     email,
                     data_nascimento,
-                    tipo_usuario
+                    tipo
                 FROM Usuarios
                 WHERE id_usuario = :id";
 

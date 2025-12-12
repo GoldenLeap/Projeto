@@ -2,7 +2,7 @@
 
 function instrutorController(): void
 {
-    requireFuncionario('instrutor');
+    requireFuncionarioCargo('instrutor');
     
     $userId = $_SESSION['user_id'] ?? 0;
     $action = $_GET['action'] ?? '';

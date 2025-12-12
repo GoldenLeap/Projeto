@@ -30,7 +30,7 @@ class Suporte
         $ticket = self::gerarTicketID();
 
         $sql = "
-            INSERT INTO suporte (ticket, status, categoria_suporte, descricao_suporte, id_aluno)
+            INSERT INTO Suporte (ticket, status, categoria_suporte, descricao_suporte, id_aluno)
             VALUES (:ticket, 'Aberto', :categoria, :descricao, :id_aluno)
         ";
 
@@ -53,7 +53,7 @@ class Suporte
 
         $sql = "
             SELECT ticket, status, categoria_suporte, descricao_suporte
-            FROM suporte
+            FROM Suporte
             WHERE id_aluno = :id_aluno
             ORDER BY ticket DESC
         ";
@@ -79,9 +79,9 @@ class Suporte
                 s.categoria_suporte,
                 s.descricao_suporte,
                 u.nome AS nome_aluno
-            FROM suporte s
-            JOIN alunos a ON s.id_aluno = a.id_aluno
-            JOIN usuarios u ON a.id_usuario = u.id_usuario
+            FROM Suporte s
+            JOIN Alunos a ON s.id_aluno = a.id_aluno
+            JOIN Usuarios u ON a.id_usuario = u.id_usuario
         ";
 
         if ($status && $status !== 'todos') {
@@ -107,7 +107,7 @@ class Suporte
     {
         $pdo = self::getPDO();
 
-        $sql = "UPDATE suporte SET status = :status WHERE ticket = :ticket";
+        $sql = "UPDATE Suporte SET status = :status WHERE ticket = :ticket";
         $stmt = $pdo->prepare($sql);
         $stmt->bindValue(':status', $novoStatus, PDO::PARAM_STR);
         $stmt->bindValue(':ticket', $ticket, PDO::PARAM_STR);

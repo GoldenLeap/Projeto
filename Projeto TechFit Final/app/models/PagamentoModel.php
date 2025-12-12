@@ -9,7 +9,7 @@ class PagamentoModel {
         return Connect::conectar();
     }
 
-    public static function criarPagamentoPorUsuario(int $usuarioId, string $plano, float $preco, string $metodo = 'plano') : array {
+    public static function criarPagamentoPorUsuario(int $usuarioId, string $plano, float $preco, string $metodo = 'cartao') : array {
         $pdo = self::getPDO();
 
         // Obter id_aluno relacionado ao usuário
@@ -36,12 +36,12 @@ class PagamentoModel {
         try {
             $stmtIns = $pdo->prepare($sqlIns);
             $now = date('Y-m-d H:i:s');
-            $status = 'confirmado';
+            $status = 'concluido';
             $stmtIns->execute([
                 ':status' => $status,
                 ':data_pagamento' => $now,
                 ':valor' => $preco,
-                ':metodo' => $plano,
+                ':metodo' => $metodo,
                 ':id_aluno' => $idAluno
             ]);
         } catch (Exception $e) {

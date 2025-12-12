@@ -1,32 +1,6 @@
 <?php
 
-
-require_once __DIR__ . '/../app/helpers/viewHelper.php';
-require_once __DIR__ . '/../app/helpers/authHelper.php'; 
-require_once __DIR__ . '/../app/helpers/flash.php'; 
-require_once __DIR__ . '/../app/helpers/loadModels.php';
-session_start();
-
-// Carregar usuário da sessão, se existir
-if (isset($_SESSION['user_id'])) {
-    try {
-        $user = Usuario::getUsuarioCompleto($_SESSION['user_id']);
-        if ($user) {
-            $_SESSION['user_avatar'] = $user['user_avatar'];
-            $_SESSION['user_name'] = $user['user_name'];
-            $_SESSION['user_tipo'] = $user['user_tipo'];
-
-            if ($user['user_tipo'] === 'funcionario') {
-                $func = Funcionario::getByUsuarioId($user['user_id']);
-                if ($func) {
-                    $_SESSION['id_funcionario'] = $func['id_funcionario'];
-                }
-            }
-        }
-    } catch (Exception $e) {
-        // não interrompe o fluxo se houver erro ao buscar usuário
-    }
-}
+require_once __DIR__ . '/../app/bootstrap.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -53,28 +27,33 @@ if ($uri === '/') {
 }
 
 $routes = [
-    ''          => '../app/controllers/homeController.php',
-    '/profile'  => '../app/controllers/profileController.php',
+    ''           => '../app/controllers/homeController.php',
+    '/profile'   => '../app/controllers/profileController.php',
     '/instrutor' => '../app/controllers/instrutorController.php',
-    '/logout'   => 'logout.php', 
-    '/aulas' => '../app/controllers/aulasController.php',
-    '/aulas/agendar' => '../app/controllers/aulasController.php',
-    '/comunicados' => '../app/controllers/comunicadoPublicController.php',
-    '/adm/comunicados' => '../app/controllers/comunicadoAdmController.php',
-    '/admin' => '../app/controllers/adminController.php',
-    '/admin/painel' => '../app/controllers/adminController.php',
+
+    // auth via MVC (controllers + views)
+    '/login'     => '../app/controllers/loginController.php',
+    '/cadastro'  => '../app/controllers/loginController.php',
+    '/logout'    => '../app/controllers/logoutController.php',
+
+    '/aulas'          => '../app/controllers/aulasController.php',
+    '/aulas/agendar'  => '../app/controllers/aulasController.php',
+    '/comunicados'    => '../app/controllers/comunicadoPublicController.php',
+    '/adm/comunicados'=> '../app/controllers/comunicadoAdmController.php',
+    '/admin'          => '../app/controllers/adminController.php',
+    '/admin/painel'   => '../app/controllers/adminController.php',
     '/admin/usuarios' => '../app/controllers/adminController.php',
-    '/sobre' => '../app/controllers/sobreController.php',
-    '/contato' => '../app/controllers/contatoController.php',
-    '/cadastro' => 'cadastro.php',
-    '/login' => 'login.php',
+    '/sobre'          => '../app/controllers/sobreController.php',
+    '/contato'        => '../app/controllers/contatoController.php',
+
+    // pages ainda em public/
     '/recuperar_senha' => 'recuperar_senha.php',
-    '/pagamento' => 'pagamento.php',
-    '/pagamentos' => 'pagamentos.php',
-    '/ticket' => '../app/controllers/ticketController.php',
+    '/pagamento'       => 'pagamento.php',
+    '/pagamentos'      => 'pagamentos.php',
+
+    '/ticket'     => '../app/controllers/ticketController.php',
     '/meutickets' => '../app/controllers/meuticketsController.php',
-    '/planos' => '../app/controllers/planosController.php',
-    
+    '/planos'     => '../app/controllers/planosController.php',
 ];
 
 if (array_key_exists($uri, $routes)) {

@@ -24,7 +24,7 @@ class Aulas
     {
         $pdo = self::getPDO();
         // conta apenas agendamentos ativos
-        $sql = 'SELECT COUNT(*) FROM agendamento WHERE id_aula = :id_aula AND status = "agendado"';
+        $sql = 'SELECT COUNT(*) FROM Agendamento WHERE id_aula = :id_aula AND status = "agendado"';
 
         $stmt = $pdo->prepare($sql);
         $stmt->bindValue(':id_aula', $id_aula, PDO::PARAM_INT);
@@ -37,7 +37,7 @@ class Aulas
     {
         $pdo = self::getPDO();
         $sql = "
-        UPDATE agendamento Ag
+        UPDATE Agendamento Ag
         JOIN Aulas A ON Ag.id_aula = A.id_aula
         SET Ag.status = 'presente'
         WHERE A.dia_aula <= NOW()
@@ -88,7 +88,7 @@ class Aulas
     public static function checkAgendado(int $id_aluno, int $id_aula): bool
     {
         $pdo = self::getPDO();
-        $sql = "SELECT COUNT(*) FROM agendamento WHERE id_aula = :id_aula AND id_aluno = :id_aluno AND status = 'agendado'";
+        $sql = "SELECT COUNT(*) FROM Agendamento WHERE id_aula = :id_aula AND id_aluno = :id_aluno AND status = 'agendado'";
 
         $stmt = $pdo->prepare($sql);
         $stmt->bindValue(':id_aula', $id_aula, PDO::PARAM_INT);
@@ -178,7 +178,7 @@ class Aulas
             $pdo->beginTransaction();
 
             // Garante vínculo na tabela de relacionamento (evita erro se já existir)
-            $sql = 'INSERT INTO aulas_aluno (id_aula, id_aluno) VALUES (:id_aula, :id_aluno)
+            $sql = 'INSERT INTO Aulas_Aluno (id_aula, id_aluno) VALUES (:id_aula, :id_aluno)
                     ON DUPLICATE KEY UPDATE id_aula = VALUES(id_aula)';
             $stmt = $pdo->prepare($sql);
             $stmt->bindValue(':id_aula', $id_aula, PDO::PARAM_INT);
@@ -186,7 +186,7 @@ class Aulas
             $stmt->execute();
 
             // Cria registro de agendamento
-            $sql = "INSERT INTO agendamento (data_agendamento, status, id_aula, id_aluno)
+            $sql = "INSERT INTO Agendamento (data_agendamento, status, id_aula, id_aluno)
                     VALUES (NOW(), 'agendado', :id_aula, :id_aluno)";
             $stmt = $pdo->prepare($sql);
             $stmt->bindValue(':id_aula', $id_aula, PDO::PARAM_INT);

@@ -6,7 +6,6 @@ function ticketController(): void
 {
     requireFuncionario();
 
-    session_start();
     $admin_id = $_SESSION['user_id'] ?? 0;
 
     // Obter ticket do GET
@@ -41,7 +40,7 @@ function ticketController(): void
 
             if (in_array($novo_status, ['aberto', 'em_andamento', 'resolvido', 'fechado'])) {
                 Ticket::atualizarStatus($ticket_id, $novo_status);
-                flash('success', 'Status atualizado com sucesso!');
+                flash('Status atualizado com sucesso!', 'success');
                 header('Location: ' . $_SERVER['REQUEST_URI']);
                 exit;
             }

@@ -1,15 +1,11 @@
 <?php
-require_once __DIR__ . '/../app/helpers/loadModels.php';
-
-// garantir sessão ativa
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../app/bootstrap.php';
 
 // verificar autenticação
 $uid = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : (isset($_SESSION['usuario_id']) ? (int)$_SESSION['usuario_id'] : 0);
 if ($uid <= 0) {
     $return = urlencode($_SERVER['REQUEST_URI']);
-    header('Location: login.php?return_to=' . $return);
-    exit;
+    redirect('/login?return_to=' . $return);
 }
 
 require_once __DIR__ . '/../app/models/Planos.php';
@@ -527,8 +523,9 @@ $usuario_nome = $_SESSION['user_name'] ?? ($_SESSION['usuario_nome'] ?? 'Usuári
             }
         });
 
-        function voltarDashboard() { 
-            window.location.href = '/'; 
+function voltarDashboard() {
+            const BASE = <?php echo json_encode(base_path()); ?>;
+            window.location.href = BASE + '/';
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

@@ -6,14 +6,19 @@ function homeController(): void
 {
     $planos = class_exists('Planos') ? Planos::getAll() : [];
 
+    $homeCss    = asset('/assets/css/home.css');
+    $utilityCss = asset('/assets/css/utility.css');
+    $favicon    = asset('/assets/icons/favicon.ico');
+    $homeJs     = asset('/assets/js/script.js');
+
     $data = [
         'titulo' => 'Página Inicial',
         'headExtras' => <<<HTML
-            <link rel="stylesheet" href="/assets/css/home.css">
-            <link rel="stylesheet" href="/assets/css/utility.css">
-            <link rel="shortcut icon" href="/assets/icons/favicon.ico" type="image/x-icon">
+            <link rel="stylesheet" href="$homeCss">
+            <link rel="stylesheet" href="$utilityCss">
+            <link rel="shortcut icon" href="$favicon" type="image/x-icon">
             <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
-            <script src="/assets/js/script.js" defer></script>
+            <script src="$homeJs" defer></script>
         HTML,
         'planos' => $planos,
     ];

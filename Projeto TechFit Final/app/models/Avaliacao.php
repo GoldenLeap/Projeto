@@ -26,9 +26,9 @@ class Avaliacao
                 a.nota,
                 a.id_funcionario,
                 u.nome AS nome_instrutor
-            FROM avaliacoes a
-            LEFT JOIN funcionarios f ON a.id_funcionario = f.id_funcionario
-            LEFT JOIN usuarios u ON f.id_usuario = u.id_usuario
+            FROM Avaliacoes a
+            LEFT JOIN Funcionarios f ON a.id_funcionario = f.id_funcionario
+            LEFT JOIN Usuarios u ON f.id_usuario = u.id_usuario
             WHERE a.id_aluno = :id_aluno
             ORDER BY a.id_avaliacao DESC
         ";
@@ -46,7 +46,7 @@ class Avaliacao
         $pdo = self::getPDO();
 
         $sql = "
-            INSERT INTO avaliacoes (comentarios, nota, id_aluno, id_funcionario)
+            INSERT INTO Avaliacoes (comentarios, nota, id_aluno, id_funcionario)
             VALUES (:comentarios, :nota, :id_aluno, :id_funcionario)
         ";
 

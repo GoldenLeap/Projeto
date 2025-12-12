@@ -16,13 +16,6 @@
                 <div class="p-8">
                     <h2 class="text-2xl font-semibold text-center mb-6">Criar Conta - TechFit</h2>
 
-                    <?php if (isset($_SESSION['flash_message'])): ?>
-                        <div class="mb-4 p-4 rounded text-white<?php echo $_SESSION['flash_type'] === 'success' ? 'bg-green-500' : ($_SESSION['flash_type'] === 'error' ? 'bg-red-500' : 'bg-blue-500'); ?>">
-                            <?php echo $_SESSION['flash_message']; ?>
-                            <button type="button" class="float-right ml-2" onclick="this.parentElement.style.display='none'">&times;</button>
-                        </div>
-                        <?php unset($_SESSION['flash_message'], $_SESSION['flash_type']); ?>
-                    <?php endif; ?>
 
                     <form method="POST" action="/cadastro" novalidate>
                         <h5 class="text-lg font-medium mb-4 mt-4">Dados Pessoais</h5>

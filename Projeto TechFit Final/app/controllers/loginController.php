@@ -4,24 +4,26 @@ function loginController()
 {
     requireGuest();
     
-    // Captura a URI para determinar se é login ou cadastro
+    // Captura a URI para determinar se é login ou cadastro.
+    // Importante: pode estar rodando em subdiretório (/meuProjeto/public/login), então usamos ends-with.
     $uri = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
-    
-    if ($uri === '/login') {
-        // Verifica se é POST
+
+    if (preg_match('#/login$#', $uri)) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             processLogin();
         } else {
-            // GET - exibe formulário de login
             render('loginView', 'Entrar');
         }
-    } elseif ($uri === '/cadastro') {
-        // Verifica se é POST
+        return;
+    }
+
+    if (preg_match('#/cadastro$#', $uri)) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             processCadastro();
         } else {
             render('cadastroView', 'Cadastre-se');
         }
+        return;
     }
 }
 
@@ -33,14 +35,12 @@ function processLogin()
     // Validações básicas
     if (empty($email) || empty($senha)) {
         flash('Email e senha são obrigatórios.', 'error');
-        header('Location: /login');
-        exit;
+        redirect('/login');
     }
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         flash('Email inválido.', 'error');
-        header('Location: /login');
-        exit;
+        redirect('/login');
     }
 
     try {
@@ -48,16 +48,31 @@ function processLogin()
 
         if (!$usuario) {
             flash('Email ou senha incorretos.', 'error');
-            header('Location: /login');
-            exit;
+            redirect('/login');
         }
 
-        $senhaHash = Usuario::getSenhaHash($usuario['id_usuario']);
+        $senhaHash = Usuario::getSenhaHash((int)$usuario['id_usuario']);
 
-        if (md5($senha) !== $senhaHash) {
+        $ok = false;
+
+        // Senhas novas: password_hash/password_verify
+        if ($senhaHash && password_verify($senha, $senhaHash)) {
+            $ok = true;
+        }
+
+        // Compatibilidade: hashes antigos em md5 (migra para password_hash no login)
+        if (!$ok && $senhaHash && preg_match('/^[a-f0-9]{32}$/i', $senhaHash) && md5($senha) === $senhaHash) {
+            $ok = true;
+            try {
+                Usuario::changePass((int)$usuario['id_usuario'], password_hash($senha, PASSWORD_DEFAULT));
+            } catch (Exception $e) {
+                // não impede o login se a migração falhar
+            }
+        }
+
+        if (!$ok) {
             flash('Email ou senha incorretos.', 'error');
-            header('Location: /login');
-            exit;
+            redirect('/login');
         }
 
         $_SESSION['user_id'] = $usuario['id_usuario'];
@@ -75,18 +90,22 @@ function processLogin()
             }
         }
 
-        // Verifica se cadastro está incompleto
-        require_once __DIR__ . '/../helpers/authHelper.php';
-        $_SESSION['cadastro_incompleto'] = verificarCadastroIncompleto($usuario['id_usuario']);
+        // Verifica se cadastro está incompleto (authHelper já está carregado via bootstrap)
+        $_SESSION['cadastro_incompleto'] = verificarCadastroIncompleto((int)$usuario['id_usuario']);
 
         flash('Login realizado com sucesso!', 'success');
 
-        header('Location: /');
-        exit;
+        // Suporte a return_to (somente caminhos relativos)
+        $returnTo = $_POST['return_to'] ?? ($_GET['return_to'] ?? '');
+        $target = '/';
+        if (is_string($returnTo) && $returnTo !== '' && strpos($returnTo, '/') === 0 && strpos($returnTo, '//') !== 0) {
+            $target = $returnTo;
+        }
+
+        redirect($target);
     } catch (Exception $e) {
         flash('Erro ao fazer login. Tente novamente mais tarde.', 'error');
-        header('Location: /login');
-        exit;
+        redirect('/login');
     }
 }
 
@@ -176,8 +195,7 @@ function processCadastro()
 
     if (!empty($erros)) {
         flash(implode(' ', $erros), 'error');
-        header('Location: /cadastro');
-        exit;
+        redirect('/cadastro');
     }
 
     try {
@@ -186,30 +204,27 @@ function processCadastro()
 
         if (Usuario::emailJaExiste($email)) {
             flash('Este email já está cadastrado.', 'error');
-            header('Location: /cadastro');
-            exit;
+            redirect('/cadastro');
         }
 
         if (Usuario::cpfJaExiste($cpf_formatted)) {
             flash('Este CPF já está cadastrado.', 'error');
-            header('Location: /cadastro');
-            exit;
+            redirect('/cadastro');
         }
 
-        $senhaHash = md5($senha);
+        $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
         $idUsuario = Usuario::criar([
-            'nome' => $nome,
-            'email' => $email,
-            'cpf' => $cpf_formatted,
+            'nome'            => $nome,
+            'email'           => $email,
+            'cpf'             => $cpf_formatted,
             'data_nascimento' => $data_nascimento,
-            'senha_hash' => $senhaHash,
-            'tipo' => $tipo
+            'senha_hash'      => $senhaHash,
+            'tipo'            => $tipo
         ]);
 
         if (!$idUsuario) {
             flash('Erro ao criar usuário. Tente novamente.', 'error');
-            header('Location: /cadastro');
-            exit;
+            redirect('/cadastro');
         }
 
         $telefone_formatted = formatTelefone($telefone);
@@ -224,12 +239,10 @@ function processCadastro()
         }
 
         flash('Cadastro realizado com sucesso! Faça login para continuar.', 'success');
-        header('Location: /login');
-        exit;
+        redirect('/login');
     } catch (Exception $e) {
         flash('Erro ao realizar cadastro. Tente novamente mais tarde.', 'error');
-        header('Location: /cadastro');
-        exit;
+        redirect('/cadastro');
     }
 }
 

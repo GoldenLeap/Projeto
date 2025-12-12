@@ -1,9 +1,7 @@
-<?php 
-function logoutController() {
-    session_start();
-    session_unset();
-    session_destroy();
+<?php
 
-    header("Location: /");
-    exit;
+function logoutController(): void
+{
+    // bootstrap já carrega authHelper.php, então logout() está disponível
+    logout('/login');
 }

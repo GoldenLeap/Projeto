@@ -21,7 +21,7 @@
                 <ul class="py-3">
                     <li>Acesso às modalidades inclusas</li>
                 </ul>
-                <a href="/pagamentos?id_plano=<?php echo (int)$id; ?>" class="btn btn-primary fw-bold mt-auto">Assinar</a>
+                <a href="<?php echo htmlspecialchars(url('/pagamentos?id_plano=' . (int)$id)); ?>" class="btn btn-primary fw-bold mt-auto">Assinar</a>
             </div>
         </div>
         <?php endforeach; ?>

@@ -6,16 +6,14 @@ require_once __DIR__ . '/configController.php';
 function profileController(): void
 {
     if (! isset($_SESSION['user_id'])) {
-        header('Location: /login.php');
-        exit;
+        redirect('/login');
     }
 
     $usuario = Usuario::getUsuarioCompleto($_SESSION['user_id']);
     if (! $usuario) {
         flash("Usuário não encontrado", "error");
         session_destroy();
-        header('Location: /');
-        exit;
+        redirect('/');
     }
 
     $currPage = $_GET['page'] ?? '';
@@ -66,8 +64,7 @@ function profileController(): void
         // Após qualquer ação POST, evita reprocessar ao recarregar
         if (! in_array($action, ['change_avatar', 'update_profile'])) {
             // Só redireciona se não for um dos que já redirecionam internamente
-            header("Location: /profile?page=" . urlencode($currPage));
-            exit;
+            redirect("/profile?page=" . urlencode($currPage));
         }
     }
 
@@ -211,20 +208,20 @@ function handleRelatorio(array $usuario, array &$data): void
     $pdo = Connect::conectar();
 
     // Total de alunos
-    $totalAlunos = (int) $pdo->query("SELECT COUNT(*) FROM alunos")->fetchColumn();
+    $totalAlunos = (int) $pdo->query("SELECT COUNT(*) FROM Alunos")->fetchColumn();
 
     // Alunos com plano ativo
     $alunosAtivos = (int) $pdo->query("
         SELECT COUNT(DISTINCT id_aluno)
-        FROM planos_aluno
+        FROM Planos_Aluno
         WHERE status = 'ativo'
     ")->fetchColumn();
 
-    // Receita total aprovada
+    // Receita total (pagamentos concluídos)
     $receitaTotal = (float) $pdo->query("
         SELECT COALESCE(SUM(valor), 0)
-        FROM pagamentos
-        WHERE status = 'Aprovado'
+        FROM Pagamentos
+        WHERE status = 'concluido'
     ")->fetchColumn();
 
     // Frequência por filial
@@ -232,8 +229,8 @@ function handleRelatorio(array $usuario, array &$data): void
         SELECT
             f.nome_filial,
             COUNT(*) AS total_checkins
-        FROM checkin c
-        JOIN filiais f ON c.id_filial = f.id_filial
+        FROM Checkin c
+        JOIN Filiais f ON c.id_filial = f.id_filial
         GROUP BY f.id_filial, f.nome_filial
         ORDER BY total_checkins DESC
     ");

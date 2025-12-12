@@ -116,7 +116,7 @@ function adminController(): void
                         $pdo = Connect::conectar();
                         $pdo->beginTransaction();
 
-                        $senhaHash = md5($senha);
+                        $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
 
                         // Cria usuário principal
                         $idUsuario = Usuario::criar([
@@ -468,7 +468,7 @@ function adminController(): void
                 $novaSenha = trim($_POST['senha_hash'] ?? '');
                 $pass      = '';
                 if ($novaSenha !== '') {
-                    $pass = md5($novaSenha);
+                    $pass = password_hash($novaSenha, PASSWORD_DEFAULT);
                 }
                 $tipo = trim($_POST['tipo'] ?? 'aluno');
 
@@ -508,7 +508,7 @@ function adminController(): void
 
                         if (! empty($novaSenha)) {
                             $sql .= ', senha_hash = :senha_hash';
-                            $params[':senha_hash'] = md5($novaSenha);
+                            $params[':senha_hash'] = password_hash($novaSenha, PASSWORD_DEFAULT);
                         }
 
                         $sql .= ' WHERE id_usuario = :id';
@@ -802,9 +802,9 @@ function adminController(): void
                         $pdo = Connect::conectar();
                         $stmt = $pdo->prepare('UPDATE Pagamentos SET status = ? WHERE id_pagamento = ?');
                         $stmt->execute([$novo_status, $pag_id]);
-                        flash('success', 'Status do pagamento atualizado com sucesso!');
+                        flash('Status do pagamento atualizado com sucesso!', 'success');
                     } catch (Exception $e) {
-                        flash('error', 'Erro ao atualizar pagamento: ' . $e->getMessage());
+                        flash('Erro ao atualizar pagamento: ' . $e->getMessage(), 'error');
                     }
                 }
                 header('Location: ' . $_SERVER['PHP_SELF'] . '?active_tab=pagamentos');
@@ -818,9 +818,9 @@ function adminController(): void
                         $pdo = Connect::conectar();
                         $stmt = $pdo->prepare('DELETE FROM Pagamentos WHERE id_pagamento = ?');
                         $stmt->execute([$pag_id]);
-                        flash('success', 'Pagamento removido com sucesso!');
+                        flash('Pagamento removido com sucesso!', 'success');
                     } catch (Exception $e) {
-                        flash('error', 'Erro ao remover pagamento: ' . $e->getMessage());
+                        flash('Erro ao remover pagamento: ' . $e->getMessage(), 'error');
                     }
                 }
                 header('Location: ' . $_SERVER['PHP_SELF'] . '?active_tab=pagamentos');
@@ -834,9 +834,9 @@ function adminController(): void
                         $pdo = Connect::conectar();
                         $stmt = $pdo->prepare('DELETE FROM Suporte WHERE ticket = ?');
                         $stmt->execute([$ticket_id]);
-                        flash('success', 'Ticket removido com sucesso!');
+                        flash('Ticket removido com sucesso!', 'success');
                     } catch (Exception $e) {
-                        flash('error', 'Erro ao remover ticket: ' . $e->getMessage());
+                        flash('Erro ao remover ticket: ' . $e->getMessage(), 'error');
                     }
                 }
                 header('Location: ' . $_SERVER['PHP_SELF'] . '?active_tab=tickets');

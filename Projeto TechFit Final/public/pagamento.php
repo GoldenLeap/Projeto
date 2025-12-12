@@ -1,15 +1,11 @@
 <?php
-require_once __DIR__ . '/../app/helpers/loadModels.php';
-// garantir sessão ativa
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+require_once __DIR__ . '/../app/bootstrap.php';
 
 // aceitar ambos os nomes de chave de sessão usados no projeto
 $usuarioSessKey = isset($_SESSION['usuario_id']) ? 'usuario_id' : (isset($_SESSION['user_id']) ? 'user_id' : null);
 if ($usuarioSessKey === null) {
-    // redirecionar para login mantendo retorno para a página de pagamento
     $return = urlencode($_SERVER['REQUEST_URI']);
-    header('Location: login.php?return_to=' . $return);
-    exit;
+    redirect('/login?return_to=' . $return);
 }
 
 $mensagem = '';
@@ -21,11 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmar'])) {
     if ($uid <= 0) {
         $mensagem = 'Usuário não identificado. Faça login novamente.';
     } else {
-        $res = PagamentoModel::criarPagamentoPorUsuario($uid, $plano, $preco);
+        $metodo = trim($_POST['metodo'] ?? 'cartao');
+        $res = PagamentoModel::criarPagamentoPorUsuario($uid, $plano, $preco, $metodo);
         if (!empty($res['sucesso'])) {
             // pagamento simples concluído: redireciona para a home
-            header('Location: /');
-            exit;
+            redirect('/');
         } else {
             $mensagem = 'Erro ao registrar pagamento.';
         }
@@ -57,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmar'])) {
             <div style="color:green"><?php echo htmlspecialchars($mensagem); ?></div>
         <?php endif; ?>
 
-        <form method="POST" action="pagamento.php">
+        <form method="POST" action="<?php echo htmlspecialchars(url('/pagamento')); ?>">
             <input type="hidden" name="plano" value="<?php echo htmlspecialchars($plano); ?>">
             <input type="hidden" name="preco" value="<?php echo htmlspecialchars($preco); ?>">
             <label>Método</label><br>

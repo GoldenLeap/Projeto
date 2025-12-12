@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../app/helpers/loadModels.php';
+require_once __DIR__ . '/../app/bootstrap.php';
 
 $mensagem_erro = '';
 $mensagem_sucesso = '';
@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['etapa']) && $_POST['e
             $exp = date('Y-m-d H:i:s', strtotime('+1 hour'));
             RecuperacaoModel::criarToken((int)$user['id_usuario'], $token, $exp);
             $mensagem_sucesso = 'Verificação bem-sucedida! Um link de recuperação foi gerado.';
-            header('Refresh: 2; url=recuperar_senha.php?token=' . urlencode($token));
+            header('Refresh: 2; url=' . url('/recuperar_senha?token=' . urlencode($token)));
         }
     }
 }
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['etapa']) && $_POST['e
             $stmt->execute([':senha' => $hash, ':id' => $rec['usuario_id']]);
             RecuperacaoModel::marcarUtilizado($token);
             $mensagem_sucesso = 'Senha redefinida com sucesso.';
-            header('Refresh: 2; url=login.php');
+            header('Refresh: 2; url=' . url('/login'));
         }
     }
 }
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['etapa']) && $_POST['e
         <div style="color:green"><?php echo htmlspecialchars($mensagem_sucesso); ?></div>
     <?php else: ?>
         <?php if ($etapa === 'verificacao'): ?>
-            <form method="POST" action="recuperar_senha.php">
+            <form method="POST" action="<?php echo htmlspecialchars(url('/recuperar_senha')); ?>">
                 <input type="hidden" name="etapa" value="verificacao">
                 <label>Email</label><br>
                 <input type="email" name="email" required><br>
@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['etapa']) && $_POST['e
                 <button type="submit">Verificar</button>
             </form>
         <?php else: ?>
-            <form method="POST" action="recuperar_senha.php">
+            <form method="POST" action="<?php echo htmlspecialchars(url('/recuperar_senha')); ?>">
                 <input type="hidden" name="etapa" value="reset">
                 <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
                 <label>Nova senha</label><br>
